@@ -1,1 +1,1 @@
-Welcome to the stars wiki!
+[raster---stars-comparison-table]
