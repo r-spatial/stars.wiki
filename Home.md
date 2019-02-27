@@ -1,1 +1,1 @@
-[raster---stars-comparison-table]
+[raster - stars comparison table](raster---stars-comparison-table)
