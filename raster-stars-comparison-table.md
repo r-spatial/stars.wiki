@@ -1,5 +1,7 @@
 Here's a first attempt at the `raster <-> stars` comparison table we talked about in [issue #122](https://github.com/r-spatial/stars/issues/122). This comparison table is currently very rough and many things are for sure imprecise or plain wrong, so take it with a pinch of salt. Any comment or correction is hugely appreciated, please contribute!
 
+Some of the functions (`filter`, `slice`, `mutate`, `select`, `pull`, ...) are provided via `dplyr`, which must be loaded. See `?stars::dplyr`.
+
 ## COMMENT LEGEND
 
 ? = Not sure / unknown
