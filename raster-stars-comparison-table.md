@@ -27,17 +27,17 @@ raster | stars | Note/comment
 ------------ | ------------- | -------------
 merge | c | #, currently only works for adjacent objects
 mosaic | | | ?
-crop | filter |
-extend | | #
+crop | filter, st_crop |
+setExtent | | # maybe use st_warp?
 trim | | #
-aggregate | | # aggregate.stars, WIP ?
-disaggregate | | #
+aggregate | aggregate | WIP; raster's aggregate with fact=2 will not work, use st_warp in that case?
+disaggregate | | # use st_warp(use_gdal = TRUE)?
 resample | {st_transform, st_warp} |
 projectRaster | {st_transform, st_warp} |
-shift | | #
-flip | | #
+shift | | #, now use st_set_dimensions
+flip | [] with reversed index | #
 rotate | | *
-t | | ?
+t | | NA
 
 ## Cell based computation
 raster | stars | Note/comment
@@ -72,16 +72,16 @@ Moran |
 ## Model predictions
 raster | stars | Note/comment
 ------------ | ------------- | -------------
-Predict | | ?
-Interpolate | | ?
+predict | predict | 
+interpolate | gstat::idw, gstat::krige | `st_warp` has raster-raster interpolations of `gdalwarp`
 
 ## Data type conversion
 raster | stars | Note/comment
 ------------ | ------------- | -------------
 rasterize | st_as_stars
 rasterToPoints | st_as_sf(as_points=TRUE)
-rasterToPolygons | st_as_sf(as_points=FALSE, ...)
-rasterToContour | | # st_contour, WIP
+rasterToPolygons | st_as_sf(as_points=FALSE, ...), st_polygonize
+rasterToContour | |st_contour | requires GDAL >= 2.4.0
 rasterFromXYZ |
 rasterFromCells |
 
@@ -89,8 +89,8 @@ rasterFromCells |
 raster | stars | Note/comment
 ------------ | ------------- | -------------
 cellStats | st_apply
-summary | summary(as.vector(. %>% pull))
-freq | | *
+summary | print, summary(as.vector(. %>% pull))
+freq | table | *
 crosstab |
 unique | unique(as.vector(. %>% pull))
 zonal | | *
@@ -101,30 +101,30 @@ raster | stars | Note/comment
 getValues | {pull, [[ ]]}
 getValuesBlock | {[ ] , slice, filter} %>% pull
 getValuesFocal | {[ ] , slice, filter} %>% pull
-as.matrix | is present | currently behaves somewhat unexpectedly *
-as.array | is present | currently behaves somewhat unexpectedly *
+as.matrix | [[ ]] | currently behaves somewhat unexpectedly *
+as.array | [[ ]] | currently behaves somewhat unexpectedly *
 extract (by cell) | {[ ] , slice, filter}
-extract (by poligon) | [sf_object]
+extract (by polygon) | x[sf_object]
 extract (by point) | aggregate(stars_object, sf_object, function(x) x[1], as_points = FALSE)
-sampleRandom | | *
+sampleRandom |  | *
 sampleRegular | | *
-minValue |
-maxValue |
-setMinMax |
+minValue | purrr::map(x, min)
+maxValue | purrr::map(x, max)
+setMinMax | NA
 
 ## Plotting
 raster | stars | Note/comment
 ------------ | ------------- | -------------
 plot | plot, geom_stars
-plotRGB | | ?
-spplot |
-image |
-persp |
-contour |
-filledContour |
-text |
-hist |
-barplot |
+plotRGB | plot(x, rgb =...) |
+spplot | - |
+image | image |
+persp | - |
+contour | (st_contour, then sf::plot)
+filledContour | (same)
+text | text
+hist | hist(x[[1]])
+barplot | 
 density |
 pairs |
 boxplot |
@@ -132,36 +132,36 @@ boxplot |
 ## Getting and setting dimensions
 raster | stars | Note/comment
 ------------ | ------------- | -------------
-ncol | st_dimensions(.)$x %>% with(to - from + 1) | I am not sure how to generally get the x dimension name - here it is x
-nrow | st_dimensions(.)$y %>% with(to - from + 1) | I am not sure how to generally get the y dimension name - here it is y
-ncell | multiply the above
-res | st_dimensions | can also not be a constant in case of irregular grids
-nlayers | st_dimensions(.)$time %>% with(to - from + 1) | there is no way to generally get the z dimension name - here it is time
+ncol | dim(x)[1] | or use name instead of 1; cols may be the second dimension!
+nrow | dim(x)[2] | or use name instead of 2; rows may be the first dimension!
+ncell | prod(dim(x))
+res | st_dimensions | can also not be a constant in case of rectilinear or curvilinear grids
+nlayers | - | there is no concept of layers in stars
 names | names
-xres | st_dimensions | can also not be a constant in case of irregular grids
-yres | st_dimensions | can also not be a constant in case of irregular grids
-xmin | st_bbox[1]
-xmax | st_bbox[3]
-ymin | st_bbox[2]
-ymax | st_bbox[4]
-extent | st_bbox
-origin |
-projection | st_crs
-isLonLat | st_crs(.) == st_crs(4326)
-filename | | NA
-bandnr |
-nbands |
-compareRaster | | *
-NAvalue |
+xres | st_dimensions, look for delta | may not be a constant in case of rectilinear or curvilinear grids
+yres | st_dimensions, look for delta | may not be a constant in case of rectilinear or curvilinear grids
+xmin | st_bbox(x)[1]
+xmax | st_bbox(x)[3]
+ymin | st_bbox(x)[2]
+ymax | st_bbox(x)[4]
+extent | st_bbox(x) | different ordering of numbers
+origin | -
+projection | st_crs(x)
+isLonLat | st_is_longlat(st_crs(x))
+filename | | stars_proxy objects carry file names where otherwise the array data is
+bandnr | | stars has no general concept of bands
+nbands | dim(x)[3] | may also be time; bands may also be in another dimension, or have another name
+compareRaster | all.equal(st_dimensions(x), st_dimensions(y)) | *
+NAvalue | -
 
 ## Computing row, column, cell numbers and coordinates
 raster | stars | Note/comment
 ------------ | ------------- | -------------
 xFromCol | st_get_dimension_values(., 'x')[col] | I am not sure how to generally get the x dimension name - here it is x
 yFromRow | st_get_dimension_values(., 'y')[row] | I am not sure how to generally get the y dimension name - here it is y
-xFromCell | | NA
-yFromCell | | NA
-xyFromCell | | NA
+xFromCell |  |
+yFromCell |  |
+xyFromCell | | 
 colFromX | | *
 rowFromY | | *
 rowColFromCell | | NA
@@ -170,8 +170,8 @@ cellFromRowCol | | NA
 cellsFromExtent | | NA
 coordinates | st_coordinates
 validCell | | NA
-validCol | col %>% between(st_dimensions(.)$x$from, st_dimensions(.)$x$to) | I am not sure how to generally get the x dimension name - here it is x
-validRow | row %>% between(st_dimensions(.)$y$from, st_dimensions(.)$y$to) | I am not sure how to generally get the y dimension name - here it is y
+validCol | col %>% between(st_dimensions(.)$x$from, st_dimensions(.)$x$to) | raster columns are not always named "x"
+validRow | row %>% between(st_dimensions(.)$y$from, st_dimensions(.)$y$to) | raster columns are not always named "y"
 setValues | [ ] <-
 writeRaster | write_stars | currently uses GDAL, somewhat limited
 KML |
