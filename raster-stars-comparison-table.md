@@ -1,4 +1,4 @@
-Here's a first attempt at the `raster <-> stars` migration table we talked about in | #122 and | #112. Many things are still to define; the migration table is currently very rough and many things are for sure imprecise or plain wrong. Any comment or correction is hugely appreciated, please contribute!
+Here's a first attempt at the `raster <-> stars` comparison table we talked about in [issue #122](https://github.com/r-spatial/stars/issues/122). This comparison table is currently very rough and many things are for sure imprecise or plain wrong, so take it with a pinch of salt. Any comment or correction is hugely appreciated, please contribute!
 
 ## COMMENT LEGEND
 
