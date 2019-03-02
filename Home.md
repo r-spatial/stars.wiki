@@ -1,1 +1,1 @@
-[How `raster` functions map to `stars` functions](raster-stars-comparison-table)
+[How `raster` functions map to `stars` functions](https://github.com/r-spatial/stars/wiki/How-%60raster%60-functions-map-to-%60stars%60-functions)
