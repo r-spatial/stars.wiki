@@ -123,7 +123,7 @@ persp | - |
 contour | (st_contour, then sf::plot)
 filledContour | (same)
 text | text
-hist | hist(x[[1]])
+`hist` | `hist(x[[1]])`
 barplot | 
 density |
 pairs |
